@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local environment configuration (commit .env.example instead)
+.env
+
+# Test artefacts
+test-results/
+.pytest_cache/
