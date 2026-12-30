@@ -10,6 +10,7 @@ A ready-to-run UI test framework built with [Playwright for Python](https://play
 - **Typed configuration** — `config/settings.py`, overridable through environment variables or a local `.env` file.
 - **Reusable fixtures** — `login_page` (browser on the login screen) and `inventory_page` (already logged in as the standard user), plus a session-scoped `users` fixture loaded from JSON.
 - **Diagnostics** — every failure saves a screenshot and a Playwright trace under `test-results/`; page-object actions are logged live with passwords masked.
+- **Allure reporting** — every run writes Allure results to `allure-results/` (failure screenshots and the page URL are attached automatically); `allure serve allure-results` opens the HTML report.
 - **Parametrised and marked tests** — a negative-login matrix, all four catalogue sort orders, and `smoke` / `e2e` markers for selective runs.
 
 ## Project structure
@@ -42,6 +43,7 @@ A ready-to-run UI test framework built with [Playwright for Python](https://play
 │   ├── __init__.py
 │   ├── users.json                   # Demo account credentials
 │   └── products.py                  # Product names, default prices and order
+├── allure-results/                  # Generated Allure results (gitignored)
 ├── utils/
 │   ├── __init__.py
 │   ├── data_loader.py               # load_json
@@ -79,7 +81,9 @@ pip install -r requirements.txt
 playwright install chromium
 ```
 
-`requirements.txt` pins the versions the suite was verified with: Playwright 1.66.1, pytest 9.2.0, pytest-playwright 0.10.0 and python-dotenv 1.2.5.
+`requirements.txt` pins the versions the suite was verified with: Playwright 1.66.1, pytest 9.2.0, pytest-playwright 0.10.0, python-dotenv 1.2.5 and allure-pytest 2.17.0.
+
+Viewing the Allure HTML report additionally requires the [Allure Commandline](https://allurereport.org/docs/install/) (Java 8+); generating raw results into `allure-results/` needs nothing extra.
 
 Configuration is optional — the defaults already target Swag Labs. To change something, copy `.env.example` to `.env` and edit it.
 
@@ -97,6 +101,8 @@ Run from the project root with the virtual environment active (or replace `pytes
 | `pytest --headed --slowmo 300` | Watch the browser in slow motion (needs a desktop session). |
 | `pytest --browser firefox` | Runs in another engine — install it first with `playwright install firefox` (same for `webkit`). |
 | `pytest --tracing on --video on` | Captures a trace and video for every test. |
+| `allure serve allure-results` | Builds and opens the Allure HTML report (needs the Allure CLI). |
+| `allure generate allure-results -o allure-report --clean` | Writes a static Allure report to `allure-report/`. |
 
 pytest-playwright also provides `--browser-channel`, `--device`, `--viewport-size` and `--base-url`; the framework itself reads the application URL from `BASE_URL` (see [Configuration](#configuration)).
 
@@ -125,6 +131,16 @@ playwright show-trace test-results/<test-name>/trace.zip
 ```
 
 Passing tests keep no artefacts (the folder is recreated on every run).
+
+### Allure report
+
+`pytest.ini` passes `--alluredir=allure-results --clean-alluredir`, so every run writes fresh Allure results. `tests/conftest.py` attaches a full-page failure screenshot and the page URL to the report when a test fails. To view it:
+
+```bash
+allure serve allure-results
+```
+
+The `allure-results/` and `allure-report/` folders are gitignored.
 
 ## Configuration
 

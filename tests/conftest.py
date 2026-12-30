@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from typing import Any
 
+import allure
 import pytest
+from allure_commons.types import AttachmentType
 from playwright.sync_api import Page, Playwright, expect
 
 from config.settings import settings
@@ -32,6 +34,24 @@ def _browser_timeouts(page: Page) -> None:
     page.set_default_timeout(settings.default_timeout)
     page.set_default_navigation_timeout(settings.navigation_timeout)
     expect.set_options(timeout=settings.expect_timeout)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[Any]):
+    """Attach a failure screenshot and the page URL to the Allure report."""
+    outcome = yield
+    report = outcome.get_result()
+    if report.when != "call" or not report.failed:
+        return
+    page: Page | None = item.funcargs.get("page")
+    if page is None or page.is_closed():
+        return
+    allure.attach(
+        page.screenshot(full_page=True),
+        name="Failure screenshot",
+        attachment_type=AttachmentType.PNG,
+    )
+    allure.attach(page.url, name="Page URL", attachment_type=AttachmentType.TEXT)
 
 
 @pytest.fixture(scope="session")

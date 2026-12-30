@@ -9,4 +9,7 @@ venv/
 
 # Test artefacts
 test-results/
+allure-results/
+allure-report/
+.tools/
 .pytest_cache/
